@@ -1,0 +1,9 @@
+{
+  "alt": "Animated story header: the hook, what it is, and how it fits OpenUnum, rendered from the repo's sourced facts.",
+  "scenes": [
+    { "kind": "hook", "title": "name", "text": "hook" },
+    { "kind": "what", "text": "oneLiner" },
+    { "kind": "fit", "text": "openunumFit" },
+    { "kind": "end", "title": "name", "version": "version", "license": "license", "url": "links.0.url" }
+  ]
+}

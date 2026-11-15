@@ -8,6 +8,8 @@
 
 <img src="docs/media/hero.svg" alt="A server serves a task, an AI player hits back an answer, the referee runs the real tests: a failure is returned with the exact error, a pass scores a point" width="900">
 
+<img src="docs/media/story-hero.gif" alt="UnumPingPong: AI agents play ping-pong with your tasks. A referee decides who scores. Claude Haiku (Claude Code), tables vs one session: billable tokens: -40% (418,803 to 252,350) vs one agent session, 418,803 billable tokens baseline measured 2026-10-20. UnumPingPong can host an OpenUnum agent as a player at the table, and the referee still runs outside OpenUnum, so a player cannot score its own point." width="900">
+
 </div>
 
 ## The idea in 30 seconds
@@ -179,6 +181,10 @@ Recipes per tool: [docs/integrations](docs/integrations/README.md).
 
 [Reference](docs/REFERENCE.md) (every option) · [Integrations](docs/integrations/README.md) ·
 [Benchmarks](bench/repo/results.md) · [Changelog](CHANGELOG.md) · [Agent Skill](skills/unumpingpong/SKILL.md)
+
+## How it fits OpenUnum
+
+UnumPingPong can host an OpenUnum agent as a player at the table, and the referee still runs outside OpenUnum, so a player cannot score its own point.
 
 <sub>Apache-2.0 · built by [corpunum](https://github.com/corpunum) · sibling project:
 [UnumSearch](https://github.com/corpunum/unumsearch) (fast local code search, pluggable into players)</sub>

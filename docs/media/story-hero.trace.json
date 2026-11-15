@@ -1,0 +1,38 @@
+[
+  {
+    "text": "UnumPingPong",
+    "path": "name"
+  },
+  {
+    "text": "AI agents play ping-pong with your tasks. A referee decides who scores.",
+    "path": "hook"
+  },
+  {
+    "text": "AI agents play ping-pong with your tasks and a referee that runs the real tests decides who scores.",
+    "path": "oneLiner"
+  },
+  {
+    "text": "UnumPingPong can host an OpenUnum agent as a player at the table, and the referee still runs outside OpenUnum, so a player cannot score its own point.",
+    "path": "openunumFit"
+  },
+  {
+    "text": "UnumPingPong",
+    "path": "name"
+  },
+  {
+    "text": "v0.6.0",
+    "path": "version"
+  },
+  {
+    "text": "Apache-2.0",
+    "path": "license"
+  },
+  {
+    "text": "README.md",
+    "path": "links.0.url"
+  },
+  {
+    "text": "Animated story header: the hook, what it is, and how it fits OpenUnum, rendered from the repo's sourced facts.",
+    "path": "alt (fact-composed)"
+  }
+]

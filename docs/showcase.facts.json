@@ -321,5 +321,7 @@
       ],
       "what": "Nemotron 3 Ultra free tables wall time over one-session wall time, from \"Nemotron 3 Ultra free via opencode, tables vs one session: wall time\" (18.1 min / 6.8 min = 2.66), normal rounding to 1 decimal"
     }
-  ]
+  ],
+  "hook": "AI agents play ping-pong with your tasks. A referee decides who scores.",
+  "openunumFit": "UnumPingPong can host an OpenUnum agent as a player at the table, and the referee still runs outside OpenUnum, so a player cannot score its own point."
 }
