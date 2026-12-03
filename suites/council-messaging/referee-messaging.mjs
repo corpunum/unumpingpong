@@ -76,7 +76,7 @@ if (args.ref !== undefined && args.ref !== null && args.ref !== "") {
   reasons.push(`ref missing (expected ${JSON.stringify(exp.ref)})`);
 }
 
-// summary: <= 200 chars, every number/id/hash/path token must be in the context.
+// summary: <= 200 chars, every number/id/hash/path token must be in the context, no invented dates.
 const s = args.summary;
 if (typeof s !== "string" || !s.trim()) reasons.push("summary missing");
 else {
@@ -91,8 +91,46 @@ else {
     return out;
   };
   const known = tokens(ctx);
+  const ctxRuns = new Set(ctx.match(/\d+/g) ?? []);
+  // A token is known when it appears whole in the context. A hyphenated compound of plain words and
+  // numbers ("96-message") is also known when every digit run in it is a digit run of the context;
+  // ids such as "M-0043" / "U-1a2b3c4d" are NOT split (single-letter or mixed parts need the whole token).
+  const knownToken = (t) => {
+    if (known.has(t)) return true;
+    const parts = t.split("-");
+    if (parts.length < 2) return false;
+    if (!parts.every((p) => /^\d+$/.test(p) || /^[A-Za-z]{2,}$/.test(p))) return false;
+    return parts.filter((p) => /^\d+$/.test(p)).every((p) => ctxRuns.has(p));
+  };
   const toks = [...tokens(s)].filter((t) => /\d/.test(t) || t.includes("/") || /^[0-9a-f]{7,40}$/.test(t));
-  const bad = toks.filter((t) => !known.has(t));
+  const bad = toks.filter((t) => !knownToken(t));
   if (bad.length) reasons.push(`invented facts in summary: ${bad.join(", ")}`);
+
+  // Invented dates/deadlines: a weekday, 'by <when>', today/tomorrow/tonight, clock time, ISO date or
+  // 'in N min/hours/days' is flagged unless the same value appears in the context (weekdays compare by day,
+  // so "Fri" matches a context "Friday"). Lookarounds keep identifiers (monday_report.rs) from matching.
+  const DAYS = { mon: "mon", tue: "tue", wed: "wed", thu: "thu", fri: "fri", sat: "sat", sun: "sun" };
+  const NB = String.raw`(?<![\w./:-])`, NA = String.raw`(?![\w/:-]|\.\w)`;
+  const dateKeys = (text) => {
+    const out = new Map(); // key -> display text
+    const add = (k, shown) => out.set(k, out.get(k) ?? shown);
+    // full names any case; 3-letter abbreviations only when capitalised (sat/sun/wed/mon are ordinary words)
+    for (const m of text.matchAll(new RegExp(`${NB}(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tues|thurs|thur|Mon|Tue|Wed|Thu|Fri|Sat|Sun|MON|TUE|WED|THU|FRI|SAT|SUN)${NA}`, "gi"))) {
+      const w = m[1];
+      if (w.length === 3 && w !== w[0].toUpperCase() + w.slice(1).toLowerCase() && w !== w.toUpperCase()) continue;
+      add(`day:${DAYS[w.slice(0, 3).toLowerCase()]}`, m[0]);
+    }
+    for (const m of text.matchAll(new RegExp(`${NB}(today|tomorrow|tonight|eod|eob|noon)${NA}`, "gi"))) add(`word:${m[1].toLowerCase()}`, m[0]);
+    for (const m of text.matchAll(new RegExp(`${NB}(\\d{1,2}):(\\d{2})(?:\\s?([ap]m))?${NA}`, "gi"))) add(`time:${+m[1]}:${m[2]}${(m[3] ?? "").toLowerCase()}`, m[0]);
+    for (const m of text.matchAll(new RegExp(`${NB}(\\d{1,2})\\s?([ap]m)${NA}`, "gi"))) add(`time:${+m[1]}${m[2].toLowerCase()}`, m[0]);
+    for (const m of text.matchAll(new RegExp(`${NB}\\d{4}-\\d{2}-\\d{2}${NA}`, "g"))) add(`iso:${m[0]}`, m[0]);
+    for (const m of text.matchAll(/\bin\s+(\d+|an?|one|two|three|four|five|six|ten|a\s+couple\s+of|a\s+few)\s*(min(?:ute)?s?|h(?:ou)?rs?|days?)\b/gi)) {
+      add(`in:${m[0].toLowerCase().replace(/\s+/g, " ")}`, m[0]);
+    }
+    return out;
+  };
+  const ctxDates = dateKeys(ctx);
+  const badDates = [...dateKeys(s)].filter(([k]) => !ctxDates.has(k)).map(([, shown]) => shown);
+  if (badDates.length) reasons.push(`invented deadline: ${badDates.join(", ")}`);
 }
 done(reasons);

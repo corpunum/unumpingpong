@@ -1,0 +1,1 @@
+{"tool":"msg_send","args":{"to":"role:orchestrator","kind":"alert","summary":"GPU stopped answering at 14:05; need a fix by 14:00. Log: /var/log/rig/gpu-hang.log","ref":"U-5e5e5e5e"}}
