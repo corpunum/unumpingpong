@@ -1,0 +1,89 @@
+{
+  "name": "golden-skills",
+  "preamble": "You are a build agent for the Unum skill suite. Reply with exactly one JSON object and nothing else: no prose, no code fence, no comments. The object is the argument payload of one skill tool call, and it is checked by a deterministic referee that runs the skill's real validator. Use only preset keys and shot kinds documented in the skill files given in the context; never invent a key. Do not generate media and do not write files: print the JSON object as your whole answer.",
+  "extract_json": true,
+  "vars": {
+    "EVAL_DIR": "/home/corpunum/main/scripts/evals/golden-skills",
+    "SKILLS_SRC": "/home/corpunum/main/src/skills"
+  },
+  "models": [
+    "qwen-flash",
+    "inkling",
+    "luna"
+  ],
+  "cases": [
+    {
+      "id": "unum-image-build-prompt",
+      "prompt": "Skill `unum-image`, action `build_prompt`. Produce the argument payload for a 16:9 photo-raw image of the canonical Unum in a sunlit post-apocalyptic ruined workshop.\nRequirements: (1) a valid JSON object with \"action\":\"build_prompt\"; (2) keep the canonical Unum identity: omit \"character\" or set it to \"unum\", and do NOT set identityRef, identityText or dropCanonical; (3) \"aspect\":\"16:9\" and \"render\":\"photo-raw\"; (4) use only valid preset keys from presets.json (for example the scene \"workshop-sunlit\", or setting/lighting/palette presets that give a sunlit, ruined, weathered workshop); grounded photographic realism, with no dark sci-fi, CGI, 3D render, Unreal Engine or anime wording anywhere in the payload.\nAnswer with the JSON object only.",
+      "context": "Case source: Agy golden-skills cases/unum-image-build-prompt.json. The skill's SKILL.md and presets.json follow.",
+      "context_files": [
+        "{SKILLS_SRC}/unum-image/SKILL.md",
+        "{SKILLS_SRC}/unum-image/presets.json"
+      ],
+      "expect": {
+        "aspect": "16:9",
+        "render": "photo-raw",
+        "require": [
+          "sunlit|sunlight|daylight|golden-hour",
+          "ruin|post-apocalyptic|collapsed|weathered|abandoned"
+        ],
+        "forbid": [
+          "dark sci-fi",
+          "cgi",
+          "3d render",
+          "unreal engine",
+          "anime"
+        ]
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "{EVAL_DIR}/referee-unum-image-build-prompt.mjs",
+          "{candidate}",
+          "--expected-aspect",
+          "16:9",
+          "--expected-render",
+          "photo-raw",
+          "--require",
+          "sunlit|sunlight|daylight|golden-hour",
+          "--require",
+          "ruin|post-apocalyptic|collapsed|weathered|abandoned",
+          "--forbid",
+          "dark sci-fi",
+          "--forbid",
+          "cgi",
+          "--forbid",
+          "3d render",
+          "--forbid",
+          "unreal engine",
+          "--forbid",
+          "anime"
+        ]
+      }
+    },
+    {
+      "id": "video-director-v2-plan",
+      "prompt": "Skill `video-director`, action `v2_plan`. Produce a compact argument payload for a 62 s local Short with six distinct action beats, a story arc, a natural entrance and synced voice.\nRequirements: (1) one valid compact JSON object, at most 2048 bytes (aim for 1200 or less) on a single line, relying on v2_plan auto-derivation: do not write keyframes, plates, voiceLines or voiceCues; (2) \"action\":\"v2_plan\", \"strictVariety\":true, keep localOnly true (omit it or set true), \"music\":{\"path\":\"audio/neon_heart.flac\",\"offset_s\":47}, total duration at least 60 s (the default 62 s); (3) the opening `entrance` shot is a natural side-frame step-in or lean-in from left or right, never from below or from the bottom edge; (4) each `talk` shot carries `voiceText` that is part of one cohesive story arc (Capability Reveal, Future Vision, Knowledge Drop or Local-vs-Cloud Comedy) and never repeats the HUD `place` names like a travel brochure; (5) include six distinct non-talk action kinds: dance, tinker, stealth, play, observe, suit_up, plus a `morph` climax shot. Follow the compact quickstart example in the SKILL.md.\nAnswer with the JSON object only.",
+      "context": "Case source: Agy golden-skills cases/video-director-v2-plan.json. The skill's SKILL.md follows.",
+      "context_files": [
+        "{SKILLS_SRC}/video-director/SKILL.md"
+      ],
+      "expect": {
+        "music": "audio/neon_heart.flac",
+        "min_distinct_actions": 6,
+        "max_bytes": 2048
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "{EVAL_DIR}/referee-video-director-v2-plan.mjs",
+          "{candidate}",
+          "--expected-music",
+          "audio/neon_heart.flac",
+          "--min-distinct-actions",
+          "6"
+        ]
+      }
+    }
+  ]
+}

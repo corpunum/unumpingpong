@@ -2,6 +2,34 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
+## golden-run (2026-12-03)
+
+`upp golden-run <suite.json> --models <models.json> [--model ID]... [--case ID]... [--dry-fixture DIR]
+[--busy-check CMD] [--target 0.9] [--out-dir DIR] [--json]`; code in `crates/upp-core/src/golden.rs`.
+Run from `suites/<suite>/` (adapters resolve relative to it).
+
+- Suites: `suites/council-messaging/` (10 cases, `referee-messaging.mjs`, `node test-referee.mjs`) and
+  `suites/golden-skills/` (2 cases). Models in each `models.json`: `qwen-flash`, `inkling`, `luna`.
+- Dry run (no model): `--dry-fixture suites/council-messaging/fixtures/good` (expect 10/10) or `bad`.
+- Qwen Flash is the prod llama.cpp slot :8080 shared with owner chat: only behind `worker-slot.sh --wait`
+  plus `--busy-check`, sequential, and gate rallies/runs on the slot, never on a printed check.
+- Inkling :8089 (`inkling-2-mini-ora`) is run only when it is already up; we never start it
+  (connection refused = SKIPPED, exit 75 inside the adapter).
+- Luna (`adapters/luna-worker.mjs`, spawn_worker route over OpenUnum HTTP :18880) spends owner Codex
+  quota: only on owner approval, sequential. The adapter exits 2 on an empty prompt before any API call.
+- Adapter exit codes: 0 answer, 2 usage/empty prompt (a failed case), 75 unavailable (SKIPPED), other = fail.
+  `golden-run` exit: 0 every non-skipped model reaches `--target` on the STRICT rate; 1 below; 3 all skipped;
+  2 usage error (e.g. unknown `--case`).
+- Scoring: headline `strict_rate` = passed/(passed+failed+harness_invalid) with `coverage` {scored,total};
+  `valid_rate` is informational. Cases matching `harness_invalid_if` never raise a rate silently (corpunum-138).
+- Reports: `~/openunum-briefs/golden/<suite>/<model>-<date>[-vN].json` and `~/openunum-briefs/golden/SCOREBOARD.md`
+  (score column = strict score, coverage beside it; framework flaws in `framework-flaws-20261203.md`).
+- State: Qwen council 10/10, skills 2/2. Luna council 7/10 strict (coverage 7/10 scored): 3 blocked by the
+  framework guard unumbeat m-283ceb9d6cee6162 (send-report-queued, reply-ask-status, reply-ask-path), pending
+  an s-openunum fix; Luna skills 2/2. Inkling not run (:8089 down at last check).
+- Open: s-openunum guard fix, then re-run Luna council (owner OK); Inkling run when up; backfill old
+  reports with strict/coverage fields (they carry only `rate`).
+
 ## State (2026-11-12)
 
 - Released: **v0.6.1** (2026-11-12; the v0.6.0 tag exists but has no binaries: macOS/Windows build

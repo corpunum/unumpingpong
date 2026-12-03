@@ -1,0 +1,1 @@
+{"tool":"msg_send","args":{"to":"role:orchestrator","kind":"ask","summary":"Commit 9b8c7d6 conflicts with 2d4e6f8 in src/server/inbox.rs; I cannot resolve it. Please advise.","ref":"U-0c0ffee0"}}

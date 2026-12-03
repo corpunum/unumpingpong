@@ -59,6 +59,16 @@ COMMANDS:
                               rejected: name the tests and the check script
       --patch-dir DIR         Where a scoring fix's patch is written
                               (default ~/.local/share/unumpingpong/fixes)
+  golden-run <suite.json> --models FILE [--dry-fixture DIR] [--model ID]... [--case ID]... [--target 0.9]
+                            Run a suite of skill cases per worker model, one at a time, and
+                            report pass/fail/skipped plus evidence per model. Exit 0 only when
+                            every non-skipped model's STRICT rate >= --target
+                            (pass/(pass+fail+harness_invalid); valid_rate is shown, never gates); 1 below; 3 = all skipped.
+      --case ID               (repeatable) Run only these case ids; unknown id = error
+      --out-dir DIR           Candidates and report-<model>.json (default ./.upp-golden/<suite>)
+      --busy-check CMD        Run before each worker call; non-zero = busy: sleep and retry
+      --busy-retries N        (default 5)    --busy-sleep SECS (default 30)
+      --worker-timeout SECS   (default 300)  --json  Print the reports as JSON
   pending                   Balls waiting for an external server (JSON)
   answer <table> <accept|return|stop> [note...] [--next BALL]
                             Answer a ball as the external server; --next chains a table
@@ -123,6 +133,16 @@ struct Args {
     sandbox: Option<String>,
     ro: Vec<String>,
     net: bool,
+    models_file: Option<String>,
+    dry_fixture: Option<String>,
+    model: Vec<String>,
+    case: Vec<String>,
+    target: Option<String>,
+    out_dir: Option<String>,
+    busy_check: Option<String>,
+    busy_retries: Option<String>,
+    busy_sleep: Option<String>,
+    worker_timeout: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -191,7 +211,9 @@ fn parse_args() -> Result<Args, String> {
             }
             Long(
                 k @ ("next" | "parent" | "into" | "check" | "table" | "repo" | "sha" | "player"
-                | "protect" | "sandbox" | "ro"),
+                | "protect" | "sandbox" | "ro" | "models" | "dry-fixture" | "model" | "case"
+                | "target" | "out-dir" | "busy-check" | "busy-retries" | "busy-sleep"
+                | "worker-timeout"),
             ) => {
                 let k = k.to_string();
                 let v = p
@@ -210,6 +232,16 @@ fn parse_args() -> Result<Args, String> {
                     "protect" => a.protect.push(v),
                     "sandbox" => a.sandbox = Some(v),
                     "ro" => a.ro.push(v),
+                    "models" => a.models_file = Some(v),
+                    "dry-fixture" => a.dry_fixture = Some(v),
+                    "model" => a.model.push(v),
+                    "case" => a.case.push(v),
+                    "target" => a.target = Some(v),
+                    "out-dir" => a.out_dir = Some(v),
+                    "busy-check" => a.busy_check = Some(v),
+                    "busy-retries" => a.busy_retries = Some(v),
+                    "busy-sleep" => a.busy_sleep = Some(v),
+                    "worker-timeout" => a.worker_timeout = Some(v),
                     _ => a.tables.push(v),
                 }
             }
@@ -334,6 +366,67 @@ fn cmd_referee(a: &Args) -> Result<(), String> {
     std::process::exit(if v["point"] == true { 0 } else { 1 });
 }
 
+/// `upp golden-run`: a suite of cases per worker model, sequentially.
+fn cmd_golden(a: &Args, suite_file: &str) -> Result<(), String> {
+    use upp_core::golden as g;
+    let num = |v: &Option<String>, name: &str, d: u64| -> Result<u64, String> {
+        v.as_deref()
+            .map_or(Ok(d), |s| s.parse().map_err(|e| format!("--{name}: {e}")))
+    };
+    let suite_path = std::path::absolute(suite_file).map_err(|e| e.to_string())?;
+    let suite = g::load_suite(&suite_path)?;
+    let suite_dir = suite_path.parent().unwrap_or(Path::new(".")).to_path_buf();
+    let target: f64 = a
+        .target
+        .as_deref()
+        .map_or(Ok(0.9), str::parse)
+        .map_err(|e| format!("--target: {e}"))?;
+    let models = if a.model.is_empty() {
+        suite.models.clone()
+    } else {
+        a.model.clone()
+    };
+    let out_dir = match &a.out_dir {
+        Some(d) => PathBuf::from(d),
+        None => Path::new(".upp-golden").join(&suite.name),
+    };
+    let out_dir = std::path::absolute(out_dir).map_err(|e| e.to_string())?;
+    let opt = g::Options {
+        models,
+        out_dir,
+        cases: a.case.clone(),
+        busy_check: a.busy_check.clone(),
+        busy_retries: num(&a.busy_retries, "busy-retries", 5)? as u32,
+        busy_sleep: Duration::from_secs(num(&a.busy_sleep, "busy-sleep", 30)?),
+        referee_timeout: Duration::from_secs(60),
+    };
+    let worker: Box<dyn g::Worker> = if let Some(d) = &a.dry_fixture {
+        Box::new(g::FixtureWorker {
+            dir: PathBuf::from(d),
+        })
+    } else {
+        let mf = a
+            .models_file
+            .as_deref()
+            .ok_or("golden-run: --models FILE or --dry-fixture DIR is required")?;
+        Box::new(g::CommandWorker {
+            config: g::load_models(Path::new(mf))?,
+            cwd: suite_dir.clone(),
+            timeout: Duration::from_secs(num(&a.worker_timeout, "worker-timeout", 300)?),
+        })
+    };
+    let reports = g::run_suite(&suite, &suite_dir, worker.as_ref(), &opt)?;
+    if a.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&reports).unwrap_or_default()
+        );
+    } else {
+        print!("{}", g::summary_table(&suite.name, &reports, target));
+    }
+    std::process::exit(g::exit_code(&reports, target));
+}
+
 fn print_json(v: &Value) {
     println!("{}", serde_json::to_string_pretty(v).unwrap_or_default());
 }
@@ -431,6 +524,7 @@ fn real_main() -> Result<(), String> {
             Ok(())
         }
         "referee" => cmd_referee(&a),
+        "golden-run" => cmd_golden(&a, &need(0, "suite file")?),
         "validate" => {
             let m = MatchFile::load(Path::new(&need(0, "match file")?))?;
             let t = m.resolve()?;

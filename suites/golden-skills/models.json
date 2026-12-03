@@ -1,0 +1,27 @@
+{
+  "models": {
+    "qwen-flash": {
+      "model": "llama-cpp-local/openai/qwen3.8-flash-next-uncensored-lean",
+      "cmd": "node ../council-messaging/adapters/openai-chat.mjs",
+      "env": {
+        "GOLDEN_BASE_URL": "http://127.0.0.1:8080/v1",
+        "GOLDEN_API_MODEL": "qwen3.8-flash-next-uncensored-lean"
+      },
+      "note": "Prod llama.cpp slot :8080, shared with owner chat: run only behind worker-slot.sh --wait and pass --busy-check. Strings from ~/.openunum/openunum.json (model.model, runtime.telegramHub.modelAliases.qwen, model.llamaCppLocalBaseUrl). GOLDEN_API_MODEL is the id after the provider prefix; llama.cpp ignores it. golden-skills sends 20-23 KB prompts (skill docs): sequential only, and keep --worker-timeout >= 300."
+    },
+    "inkling": {
+      "model": "inkling-2-mini-ora",
+      "cmd": "node ../council-messaging/adapters/openai-chat.mjs",
+      "env": {
+        "GOLDEN_BASE_URL": "http://127.0.0.1:8089/v1",
+        "GOLDEN_API_MODEL": "inkling-2-mini-ora"
+      },
+      "note": "runtime.parkFallback.localSidecar (baseUrl :8089, model inkling-2-mini-ora). Not started by golden-run: connection refused = SKIPPED."
+    },
+    "luna": {
+      "model": "gpt-6-luna",
+      "cmd": "node ../council-messaging/adapters/luna-worker.mjs",
+      "note": "runtime.sessionTree.workerModels id luna (provider openai, gpt-6-luna), thinking low. Adapter = the MCP spawn_worker route over OpenUnum's HTTP API (POST /api/tool/run session_spawn on 127.0.0.1:18880, parent claude:golden-run), reads the child's last assistant message; exit 75 (SKIPPED) when the API is unreachable or spawn is refused for quota/cap/park. Spends owner Codex quota: run sequentially, only on owner OK."
+    }
+  }
+}

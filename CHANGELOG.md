@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- `golden-run` scoring is STRICT: each report has `strict_rate` = passed/(passed+failed+harness_invalid)
+  and `coverage` {scored,total}; the old `rate` is now `valid_rate` (passed/(passed+failed), informational).
+  The summary table prints `strict pass/total (x.xx) coverage scored/total` first, valid-only second, and
+  `--target` gates on the strict rate. Skipped cases/models stay excluded.
+- New `upp golden-run <suite.json> --models FILE|--dry-fixture DIR`: runs a suite of skill cases per
+  worker model, sequentially, runs each case's referee on the candidate, and reports
+  pass/fail/skipped plus evidence per model (`report-<model>.json`, summary table; exit 0 only when
+  every non-skipped model reaches `--target`, default 0.9). An unavailable adapter (exit 75) is
+  SKIPPED; `--busy-check CMD` backs off. First suite: `suites/council-messaging/` (10 cases,
+  deterministic `referee-messaging.mjs`, good/bad fixtures; `node test-referee.mjs`).
+
 ## v0.6.1 (2026-11-12) - Release build fix
 
 - v0.6.0's release binaries did not build on macOS and Windows (Linux-only `O_PATH`, unconditional

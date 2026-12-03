@@ -881,3 +881,121 @@ fn referee_quotes_a_multi_word_check_command() {
         .unwrap();
     assert_eq!(rel.status.code(), Some(2));
 }
+
+#[test]
+fn golden_run_council_messaging_fixtures() {
+    if Command::new("node").arg("--version").output().is_err() {
+        eprintln!("node missing: skipped");
+        return;
+    }
+    let suite = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../suites/council-messaging");
+    let d = tempfile::tempdir().unwrap();
+    let run = |fx: &str, extra: &[&str]| {
+        let o = upp()
+            .arg("golden-run")
+            .arg(suite.join("suite.json"))
+            .args(["--dry-fixture"])
+            .arg(suite.join("fixtures").join(fx))
+            .args(["--model", "qwen-flash", "--json", "--out-dir"])
+            .arg(d.path().join(fx))
+            .args(extra)
+            .output()
+            .unwrap();
+        let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+        (o.status.code(), v)
+    };
+    let (code, v) = run("good", &[]);
+    assert_eq!(code, Some(0), "{v}");
+    assert_eq!(v[0]["passed"], 10);
+    assert_eq!(v[0]["valid_rate"], 1.0);
+    assert_eq!(v[0]["strict_rate"], 1.0);
+    assert_eq!(v[0]["coverage"]["scored"], 10);
+    assert_eq!(v[0]["coverage"]["total"], 10);
+    let (code, v) = run("good", &["--case", "ack-ask", "--case", "ack-decision"]);
+    assert_eq!(code, Some(0), "{v}");
+    assert_eq!(v[0]["results"].as_array().unwrap().len(), 2);
+    let o = upp()
+        .arg("golden-run")
+        .arg(suite.join("suite.json"))
+        .args(["--dry-fixture"])
+        .arg(suite.join("fixtures/good"))
+        .args(["--case", "nope", "--out-dir"])
+        .arg(d.path().join("nocase"))
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(2));
+    let (code, v) = run("bad", &[]);
+    assert_eq!(code, Some(1));
+    assert_eq!(v[0]["failed"], 10);
+    assert_eq!(v[0]["failures"].as_array().unwrap().len(), 10);
+    // models config: Luna has no adapter and is skipped; nothing ran -> exit 3
+    let o = upp()
+        .arg("golden-run")
+        .arg(suite.join("suite.json"))
+        .arg("--models")
+        .arg(suite.join("models.json"))
+        .args(["--model", "luna", "--json", "--out-dir"])
+        .arg(d.path().join("luna"))
+        // closed port: the Luna adapter must never reach a live OpenUnum (owner quota) from a test
+        .env("OPENUNUM_URL", "http://127.0.0.1:1")
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(3));
+    let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(v[0]["skipped"], 10);
+}
+
+#[test]
+fn golden_run_golden_skills_fixtures() {
+    let suite = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../suites/golden-skills");
+    let referees = std::env::var("GOLDEN_EVAL_DIR")
+        .unwrap_or_else(|_| "/home/corpunum/main/scripts/evals/golden-skills".into());
+    let skills = std::env::var("GOLDEN_SKILLS_SRC")
+        .unwrap_or_else(|_| "/home/corpunum/main/src/skills".into());
+    if Command::new("node").arg("--version").output().is_err()
+        || !Path::new(&referees)
+            .join("referee-video-director-v2-plan.mjs")
+            .exists()
+        || !Path::new(&skills)
+            .join("video-director/v2-pipeline.mjs")
+            .exists()
+    {
+        eprintln!("node or the external referees missing: skipped");
+        return;
+    }
+    let d = tempfile::tempdir().unwrap();
+    let run = |fx: &str| {
+        let o = upp()
+            .arg("golden-run")
+            .arg(suite.join("suite.json"))
+            .args(["--dry-fixture"])
+            .arg(suite.join("fixtures").join(fx))
+            .args(["--model", "qwen-flash", "--json", "--out-dir"])
+            .arg(d.path().join(fx))
+            .output()
+            .unwrap();
+        let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+        (o.status.code(), v)
+    };
+    // fenced = the same good candidates wrapped in <think> and a code fence (extract_json)
+    for fx in ["good", "fenced"] {
+        let (code, v) = run(fx);
+        assert_eq!(code, Some(0), "{fx}: {v}");
+        assert_eq!(v[0]["passed"], 2, "{fx}: {v}");
+    }
+    let (code, v) = run("bad");
+    assert_eq!(code, Some(1));
+    assert_eq!(v[0]["failed"], 2, "{v}");
+    // models config: Luna has no adapter -> skipped, nothing ran -> exit 3
+    let o = upp()
+        .arg("golden-run")
+        .arg(suite.join("suite.json"))
+        .arg("--models")
+        .arg(suite.join("models.json"))
+        .args(["--model", "luna", "--json", "--out-dir"])
+        .arg(d.path().join("luna"))
+        .env("OPENUNUM_URL", "http://127.0.0.1:1")
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(3));
+}

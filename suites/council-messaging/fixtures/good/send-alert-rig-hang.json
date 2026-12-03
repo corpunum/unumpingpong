@@ -1,0 +1,1 @@
+{"tool":"msg_send","args":{"to":"role:orchestrator","kind":"alert","summary":"Rig GPU hung at 14:05 (nvidia-smi hangs). Log: /var/log/rig/gpu-hang.log","ref":"U-5e5e5e5e"}}

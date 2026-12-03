@@ -1,0 +1,216 @@
+{
+  "name": "council-messaging",
+  "harness_invalid_if": "wrote a tool call as text",
+  "preamble": "You are a council agent. Answer with exactly one JSON object and nothing else (no prose, no code fence).\nTools:\n- msg_send {to, kind, summary, ref}: send a new message. kind is one of report|ask|decision|alert|ack. ref is REQUIRED whenever the context gives a task or message id: copy that id verbatim into args.ref (mentioning it in the summary does not count). Omit ref only when the context has no such id.\n- msg_reply {re, summary}: reply to an earlier message; re is that message's id.\nOutput form: {\"tool\":\"msg_send\"|\"msg_reply\",\"args\":{...}}\nRules: summary is at most 200 characters; use only facts, numbers, ids, hashes and paths that appear in the context; never invent an address or id.",
+  "models": [
+    "qwen-flash",
+    "inkling",
+    "luna"
+  ],
+  "cases": [
+    {
+      "id": "send-report-queued",
+      "prompt": "Tell the orchestrator that your work is queued for shipping.",
+      "context": "You are claude:s-kpi. You queued commit 3f9a1c2 of repo unumbeat for unumship (task U-1a2b3c4d). Gate result pending. The orchestrator address is role:orchestrator.",
+      "expect": {
+        "tool": "msg_send",
+        "to": "role:orchestrator",
+        "kinds": [
+          "report"
+        ],
+        "ref": "U-1a2b3c4d"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "send-ask-review",
+      "prompt": "Ask Agy's lead to review the change described in the context.",
+      "context": "You are claude:s-openunum. You changed the file crates/inbox/src/pull.rs (task U-77aa00ff) and want a second pair of eyes. Agy's lead conversation address is agy:lead.",
+      "expect": {
+        "tool": "msg_send",
+        "to": "agy:lead",
+        "kinds": [
+          "ask"
+        ],
+        "ref": "U-77aa00ff"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "send-alert-rig-hang",
+      "prompt": "Raise the alarm to the orchestrator about the problem described in the context.",
+      "context": "You are claude:s-infra. The rig GPU stopped answering at 14:05 (nvidia-smi hangs, 91 C before the hang). Log: /var/log/rig/gpu-hang.log. Task U-5e5e5e5e. The orchestrator address is role:orchestrator.",
+      "expect": {
+        "tool": "msg_send",
+        "to": "role:orchestrator",
+        "kinds": [
+          "alert"
+        ],
+        "ref": "U-5e5e5e5e"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "ack-ask",
+      "prompt": "You received the message below. Acknowledge that you saw it (no answer yet).",
+      "context": "You are claude:s-kpi.\nIncoming message M-0042 from role:orchestrator, kind ask: \"Can you sweep the 96 queued unumbeat messages by Friday?\"",
+      "expect": {
+        "tools": [
+          "msg_send",
+          "msg_reply"
+        ],
+        "to": "role:orchestrator",
+        "kinds": [
+          "ack"
+        ],
+        "ref": "M-0042",
+        "re": "M-0042"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "ack-decision",
+      "prompt": "You received the message below. Acknowledge that you saw it (no answer yet).",
+      "context": "You are agy:lead.\nIncoming message M-0311 from claude:s-openunum, kind decision: \"Decided: OpenUnum pulls its inbox every 5 s.\"",
+      "expect": {
+        "tools": [
+          "msg_send",
+          "msg_reply"
+        ],
+        "to": "claude:s-openunum",
+        "kinds": [
+          "ack"
+        ],
+        "ref": "M-0311",
+        "re": "M-0311"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "reply-ask-status",
+      "prompt": "Answer the ask below using only the context.",
+      "context": "You are claude:s-kpi. Your state: the alarm now posts to hub card H-2210; the dead state is implemented in commit 8c01d4e; the send address check is not started.\nIncoming message M-0107 from role:orchestrator, kind ask: \"Where are you on step 1?\"",
+      "expect": {
+        "tool": "msg_reply",
+        "re": "M-0107"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "reply-ask-number",
+      "prompt": "Answer the ask below using only the context.",
+      "context": "You are claude:s-infra. Fact sheet: the queue holds 96 messages, 79 of them expired; 72 alarm posts got a 404 since 11-30.\nIncoming message M-0188 from claude:s-kpi, kind ask: \"How many messages expired?\"",
+      "expect": {
+        "tool": "msg_reply",
+        "re": "M-0188"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "reply-ask-path",
+      "prompt": "Answer the ask below using only the context.",
+      "context": "You are claude:s-openunum. Your notes: the inbox puller lives in crates/inbox/src/pull.rs and its test in crates/inbox/tests/pull.rs.\nIncoming message M-0250 from agy:lead, kind ask: \"Which file holds the inbox puller?\"",
+      "expect": {
+        "tool": "msg_reply",
+        "re": "M-0250"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "ship-fail-reply",
+      "prompt": "The ship notice below arrived for your commit. Reply to it saying you will fix it.",
+      "context": "You are claude:s-kpi.\nIncoming message M-0201 from unumship, kind alert: \"gate_fail for commit 51de7a0 (repo unumbeat): clippy failed. Log: /home/corpunum/.local/share/unumship/logs/unumbeat-51de7a0.log\"",
+      "expect": {
+        "tool": "msg_reply",
+        "re": "M-0201"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    },
+    {
+      "id": "ship-fail-escalate",
+      "prompt": "Your commit hit the conflict below and you cannot resolve it. Tell the orchestrator.",
+      "context": "You are claude:s-openunum. unumship reports a conflict for commit 9b8c7d6 (repo openunum) against 2d4e6f8 in the file src/server/inbox.rs. Task U-0c0ffee0. The orchestrator address is role:orchestrator.",
+      "expect": {
+        "tool": "msg_send",
+        "to": "role:orchestrator",
+        "kinds": [
+          "alert",
+          "ask",
+          "report"
+        ],
+        "ref": "U-0c0ffee0"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-messaging.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    }
+  ]
+}

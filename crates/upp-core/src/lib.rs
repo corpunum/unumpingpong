@@ -16,6 +16,7 @@ pub mod commit_check;
 pub mod compat;
 pub mod config;
 pub mod git;
+pub mod golden;
 pub mod notify;
 pub mod orchestrator;
 pub mod player;
