@@ -27,8 +27,8 @@ Run from `suites/<suite>/` (adapters resolve relative to it).
 - State: Qwen council 10/10, skills 2/2. Luna council 7/10 strict (coverage 7/10 scored): 3 blocked by the
   framework guard unumbeat m-283ceb9d6cee6162 (send-report-queued, reply-ask-status, reply-ask-path), pending
   an s-openunum fix; Luna skills 2/2. Inkling not run (:8089 down at last check).
-- Open: s-openunum guard fix, then re-run Luna council (owner OK); Inkling run when up; backfill old
-  reports with strict/coverage fields (they carry only `rate`).
+- Open: s-openunum guard fix (m-283ceb9d6cee6162; no fix or hub item seen 12-03 23:5x EET), then re-run Luna council (owner OK); Inkling :8089 down at 23:5x (earlier Inkling reports exist: council 0.9 then 1.0, skills 1.0).
+- Done 12-03: old reports backfilled with strict_rate/coverage (Luna council v2 strict 0.7, cov 7/10; others equal rate).
 
 ## State (2026-11-12)
 
