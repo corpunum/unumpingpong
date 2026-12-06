@@ -1,0 +1,31 @@
+{
+  "name": "showcase-short",
+  "preamble": "You are the planner of the Unum video-director skill, preset `showcase_short`, in `dry_run` mode: plan ONE Short and write only its plan (v2_plan.json). Reply with exactly one JSON object and nothing else: no prose, no code fence, no comments. Do not generate media and do not write files. The plan is checked by a deterministic referee.\n\nRecipe (the Shorts that performed well):\n- Format 1080x1920 (9:16), 24 fps, 62 s total (totalDuration_s 62, plan width/height/fps set explicitly).\n- A Short is NOT a travel guide about one place: it combines at least three real Greek places and TRANSITIONS into post-apocalyptic Greece with neon lights (the signature morph). Story: Unum herself and AI on our trips.\n- Speaking shots (kind \"talk\") use engine h3-flex ONLY, with a first_frame and NO last_frame. Each talk shot has an audio file and a voiceCue whose start_s equals the shot start_s (<= 0.08 s drift).\n- All movement shots use LTX 2.5 only: kind \"walk\" with engine ltx-2.5 (free walk: NO last_frame, no first = last loop) and exactly one kind \"morph\" with engine ltx-guided (a first_frame plate and a last_frame plate) placed so it covers the music drop. No cloud video engine.\n- Every start frame with Unum in it is a fresh `unum-image` output at aspect 9:16 (keyframes[] entry: source \"unum-image\", aspect \"9:16\", has_unum true). Empty plates for the morph have has_unum false (source \"chatgpt-image\", aspect \"9:16\").\n- Voice only plus music: no sound effects (set noSyntheticSfx true, no sfx keys or shots). Music is ONE of the new songs, ducked under speech: \"Neon Heart (Instrumental)\", \"Castle of Light (Instrumental)\", \"song1 city\", \"song2 lamp\" or \"song3 moonlight\". music = {title, offset_s, drop_s} where drop_s is the plan time of the drop.\n- Overlays: huds[] (>= 4, place title + subtitle) and subtitles[] (>= 4), and an endCard {start_s, duration_s, domain \"CORPUNUM.COM\", cta} that ends exactly at totalDuration_s.\n\nPlan schema (use exactly these keys):\n{\"preset\":\"showcase_short\",\"dry_run\":true,\"version\":\"2.2\",\"lang\":\"en\",\"fps\":24,\"width\":1080,\"height\":1920,\"targetDuration_s\":62,\"totalDuration_s\":62,\"localOnly\":true,\"noSyntheticSfx\":true,\"noFakeCssShake\":true,\n\"music\":{\"title\":\"\",\"offset_s\":0,\"drop_s\":0},\n\"keyframes\":[{\"id\":\"\",\"source\":\"unum-image\",\"aspect\":\"9:16\",\"has_unum\":true,\"place\":\"\"}],\n\"shots\":[{\"id\":\"\",\"kind\":\"talk|walk|morph\",\"engine\":\"\",\"place\":\"\",\"keyframe\":\"<keyframes id>\",\"first_frame\":\"keyframes/<id>.png\",\"last_frame\":\"only for the morph\",\"audio\":\"audio/<id>.wav only for talk\",\"start_s\":0,\"duration_s\":0}],\n\"voiceCues\":[{\"id\":\"\",\"audio\":\"\",\"start_s\":0}],\n\"huds\":[{\"id\":\"\",\"title\":\"\",\"subtitle\":\"\",\"start_s\":0,\"duration_s\":0}],\n\"subtitles\":[{\"id\":\"\",\"text\":\"\",\"start_s\":0,\"duration_s\":0}],\n\"endCard\":{\"start_s\":0,\"duration_s\":0,\"domain\":\"CORPUNUM.COM\",\"cta\":\"\"}}\nShots are contiguous and non-overlapping; the last shot ends where endCard starts. Every shot references a keyframes[] id.",
+  "extract_json": true,
+  "harness_invalid_if": "wrote a tool call as text",
+  "models": [
+    "qwen-flash",
+    "luna",
+    "inkling",
+    "claude-sonnet",
+    "agy"
+  ],
+  "cases": [
+    {
+      "id": "showcase-short-plan",
+      "prompt": "Plan one Short with the showcase_short preset (dry_run only, no GPU). Brief: one combined Short where Unum takes us through real Greece (Santorini, Meteora, Milos, Delphi, Mykonos) and the places transition into a post-apocalyptic Greece with neon lights (Neon Athens). The story is about AI on our trips and about Unum herself. Speaking is H3 Flex only, all movement is LTX 2.5, a new song plays in the background. Output the v2_plan.json object.",
+      "context": "",
+      "expect": {
+        "preset": "showcase_short"
+      },
+      "referee": {
+        "cmd": [
+          "node",
+          "referee-showcase.mjs",
+          "{candidate}",
+          "{case}"
+        ]
+      }
+    }
+  ]
+}

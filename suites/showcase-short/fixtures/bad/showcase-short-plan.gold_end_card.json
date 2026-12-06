@@ -1,0 +1,349 @@
+{
+ "preset": "showcase_short",
+ "dry_run": true,
+ "version": "2.2",
+ "lang": "en",
+ "fps": 24,
+ "width": 1080,
+ "height": 1920,
+ "targetDuration_s": 62,
+ "totalDuration_s": 62,
+ "localOnly": true,
+ "noSyntheticSfx": true,
+ "noFakeCssShake": true,
+ "music": {
+  "title": "Neon Heart (Instrumental)",
+  "offset_s": 47,
+  "drop_s": 40.0
+ },
+ "keyframes": [
+  {
+   "id": "S1_talk_santorini",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Santorini"
+  },
+  {
+   "id": "W1_walk_santorini",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Santorini"
+  },
+  {
+   "id": "S2_talk_meteora",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Meteora"
+  },
+  {
+   "id": "W2_walk_meteora",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Meteora"
+  },
+  {
+   "id": "S3_talk_milos",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Milos"
+  },
+  {
+   "id": "W3_walk_milos",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Milos"
+  },
+  {
+   "id": "S4_talk_delphi",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Delphi"
+  },
+  {
+   "id": "W4_walk_delphi",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Delphi"
+  },
+  {
+   "id": "W5_walk_mykonos",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Mykonos"
+  },
+  {
+   "id": "M_morph_caldera_before",
+   "source": "chatgpt-image",
+   "aspect": "9:16",
+   "has_unum": false,
+   "place": "Neon Athens"
+  },
+  {
+   "id": "M_morph_caldera_after",
+   "source": "chatgpt-image",
+   "aspect": "9:16",
+   "has_unum": false,
+   "place": "Neon Athens"
+  },
+  {
+   "id": "S5_talk_closing",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Neon Athens"
+  },
+  {
+   "id": "W6_walk_closing",
+   "source": "unum-image",
+   "aspect": "9:16",
+   "has_unum": true,
+   "place": "Neon Athens"
+  }
+ ],
+ "shots": [
+  {
+   "id": "S1_talk_santorini",
+   "kind": "talk",
+   "engine": "h3-flex",
+   "place": "Santorini",
+   "keyframe": "S1_talk_santorini",
+   "first_frame": "keyframes/S1_talk_santorini.png",
+   "audio": "audio/L1_s1.wav",
+   "start_s": 0,
+   "duration_s": 3.042
+  },
+  {
+   "id": "W1_walk_santorini",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Santorini",
+   "keyframe": "W1_walk_santorini",
+   "first_frame": "keyframes/W1_walk_santorini.png",
+   "start_s": 3.042,
+   "duration_s": 5.375
+  },
+  {
+   "id": "S2_talk_meteora",
+   "kind": "talk",
+   "engine": "h3-flex",
+   "place": "Meteora",
+   "keyframe": "S2_talk_meteora",
+   "first_frame": "keyframes/S2_talk_meteora.png",
+   "audio": "audio/L2_s2.wav",
+   "start_s": 8.417,
+   "duration_s": 3.042
+  },
+  {
+   "id": "W2_walk_meteora",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Meteora",
+   "keyframe": "W2_walk_meteora",
+   "first_frame": "keyframes/W2_walk_meteora.png",
+   "start_s": 11.459,
+   "duration_s": 5.375
+  },
+  {
+   "id": "S3_talk_milos",
+   "kind": "talk",
+   "engine": "h3-flex",
+   "place": "Milos",
+   "keyframe": "S3_talk_milos",
+   "first_frame": "keyframes/S3_talk_milos.png",
+   "audio": "audio/L3_s3.wav",
+   "start_s": 16.834,
+   "duration_s": 3.042
+  },
+  {
+   "id": "W3_walk_milos",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Milos",
+   "keyframe": "W3_walk_milos",
+   "first_frame": "keyframes/W3_walk_milos.png",
+   "start_s": 19.876,
+   "duration_s": 5.375
+  },
+  {
+   "id": "S4_talk_delphi",
+   "kind": "talk",
+   "engine": "h3-flex",
+   "place": "Delphi",
+   "keyframe": "S4_talk_delphi",
+   "first_frame": "keyframes/S4_talk_delphi.png",
+   "audio": "audio/L6_s5.wav",
+   "start_s": 25.251,
+   "duration_s": 3.042
+  },
+  {
+   "id": "W4_walk_delphi",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Delphi",
+   "keyframe": "W4_walk_delphi",
+   "first_frame": "keyframes/W4_walk_delphi.png",
+   "start_s": 28.293,
+   "duration_s": 5.375
+  },
+  {
+   "id": "W5_walk_mykonos",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Mykonos",
+   "keyframe": "W5_walk_mykonos",
+   "first_frame": "keyframes/W5_walk_mykonos.png",
+   "start_s": 33.668,
+   "duration_s": 5.375
+  },
+  {
+   "id": "M_morph_caldera",
+   "kind": "morph",
+   "engine": "ltx-guided",
+   "place": "Neon Athens",
+   "keyframe": "M_morph_caldera_before",
+   "first_frame": "keyframes/M_morph_caldera_before.png",
+   "last_frame": "keyframes/M_morph_caldera_after.png",
+   "start_s": 39.043,
+   "duration_s": 6.708
+  },
+  {
+   "id": "S5_talk_closing",
+   "kind": "talk",
+   "engine": "h3-flex",
+   "place": "Neon Athens",
+   "keyframe": "S5_talk_closing",
+   "first_frame": "keyframes/S5_talk_closing.png",
+   "audio": "audio/L4_s4.wav",
+   "start_s": 45.751,
+   "duration_s": 3.042
+  },
+  {
+   "id": "W6_walk_closing",
+   "kind": "walk",
+   "engine": "ltx-2.5",
+   "place": "Neon Athens",
+   "keyframe": "W6_walk_closing",
+   "first_frame": "keyframes/W6_walk_closing.png",
+   "start_s": 48.793,
+   "duration_s": 5.375
+  }
+ ],
+ "voiceCues": [
+  {
+   "id": "voice-1",
+   "audio": "audio/L1_s1.wav",
+   "start_s": 0
+  },
+  {
+   "id": "voice-2",
+   "audio": "audio/L2_s2.wav",
+   "start_s": 8.417
+  },
+  {
+   "id": "voice-3",
+   "audio": "audio/L3_s3.wav",
+   "start_s": 16.834
+  },
+  {
+   "id": "voice-4",
+   "audio": "audio/L6_s5.wav",
+   "start_s": 25.251
+  },
+  {
+   "id": "voice-5",
+   "audio": "audio/L4_s4.wav",
+   "start_s": 45.751
+  }
+ ],
+ "huds": [
+  {
+   "id": "hud-1",
+   "title": "SANTORINI \u00b7 CALDERA",
+   "subtitle": "36.461\u00b0 N \u00b7 GOLDEN HOUR",
+   "start_s": 0,
+   "duration_s": 8.417,
+   "end_s": 8.417
+  },
+  {
+   "id": "hud-2",
+   "title": "METEORA \u00b7 MONOLITHS",
+   "subtitle": "39.721\u00b0 N \u00b7 SKY CLIFFS",
+   "start_s": 8.417,
+   "duration_s": 8.417,
+   "end_s": 16.834
+  },
+  {
+   "id": "hud-3",
+   "title": "MILOS \u00b7 SARAKINIKO",
+   "subtitle": "36.742\u00b0 N \u00b7 WHITE VOLCANIC",
+   "start_s": 16.834,
+   "duration_s": 8.417,
+   "end_s": 25.251
+  },
+  {
+   "id": "hud-4",
+   "title": "DELPHI \u00b7 SANCTUARY",
+   "subtitle": "38.482\u00b0 N \u00b7 ANCIENT ORACLE",
+   "start_s": 25.251,
+   "duration_s": 8.417,
+   "end_s": 33.668
+  },
+  {
+   "id": "hud-5",
+   "title": "MYKONOS \u00b7 AEGEAN WIND",
+   "subtitle": "37.446\u00b0 N \u00b7 BLUE HORIZON",
+   "start_s": 33.668,
+   "duration_s": 5.375,
+   "end_s": 39.043
+  },
+  {
+   "id": "hud-6",
+   "title": "SANTORINI \u00b7 CYBERPUNK",
+   "subtitle": "100% LOCAL \u00b7 STRIX HALO 128 GB",
+   "start_s": 39.043,
+   "duration_s": 15.125,
+   "end_s": 54.168
+  }
+ ],
+ "subtitles": [
+  {
+   "id": "sub-1",
+   "text": "Hey, I am Unum \u2014 running 100% locally.",
+   "start_s": 0,
+   "duration_s": 3.042
+  },
+  {
+   "id": "sub-2",
+   "text": "From sunlit cliffs to local models \u2014 zero cloud servers.",
+   "start_s": 8.417,
+   "duration_s": 3.042
+  },
+  {
+   "id": "sub-3",
+   "text": "Every frame, every word generated right at home.",
+   "start_s": 16.834,
+   "duration_s": 3.042
+  },
+  {
+   "id": "sub-4",
+   "text": "Ancient stone meets local intelligence.",
+   "start_s": 25.251,
+   "duration_s": 3.042
+  },
+  {
+   "id": "sub-5",
+   "text": "Built locally on one home machine. See you next time.",
+   "start_s": 45.751,
+   "duration_s": 3.042
+  }
+ ]
+}

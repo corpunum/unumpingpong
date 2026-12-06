@@ -1,0 +1,48 @@
+{
+  "models": {
+    "qwen-flash": {
+      "model": "llama-cpp-local/openai/qwen3.8-flash-next-uncensored-lean",
+      "cmd": "node ../council-messaging/adapters/openai-chat.mjs",
+      "env": {
+        "GOLDEN_BASE_URL": "http://127.0.0.1:8080/v1",
+        "GOLDEN_API_MODEL": "qwen3.8-flash-next-uncensored-lean"
+      },
+      "note": "Prod llama.cpp slot :8080, shared with owner chat: run only behind `worker-slot.sh --wait` and pass --busy-check. The prompt is ~5 KB; keep --worker-timeout >= 300 and run sequentially."
+    },
+    "luna": {
+      "model": "gpt-6-luna",
+      "cmd": "node ../council-messaging/adapters/luna-worker.mjs",
+      "env": {
+        "GOLDEN_LUNA_THINKING": "low"
+      },
+      "note": "Luna, thinking low, via the council-messaging adapter (OpenUnum HTTP API session_spawn; exit 75 = SKIPPED when unreachable or refused). Spends owner Codex quota: NEVER run without owner OK; sequential."
+    },
+    "inkling": {
+      "model": "inkling-2-mini-ora",
+      "cmd": "node ../council-messaging/adapters/openai-chat.mjs",
+      "env": {
+        "GOLDEN_BASE_URL": "http://127.0.0.1:8089/v1",
+        "GOLDEN_API_MODEL": "inkling-2-mini-ora"
+      },
+      "note": "Local sidecar :8089. Not started by golden-run: connection refused = SKIPPED (exit 75)."
+    },
+    "claude-sonnet": {
+      "model": "claude-sonnet",
+      "cmd": "node adapters/unavailable.mjs",
+      "env": {
+        "GOLDEN_STUB_NAME": "claude-sonnet",
+        "GOLDEN_STUB_TODO": "no adapter or rig exists in this repo for Claude; the owner-approved route (a Sonnet subagent or an API/CLI wrapper) is still to be chosen. Until then run Sonnet by hand: feed the suite prompt, save the reply as <out>/claude-sonnet/<case>/candidate.json and run the referee."
+      },
+      "note": "TODO stub: exits 75 (SKIPPED). Haiku is a stretch target with the same stub."
+    },
+    "agy": {
+      "model": "gemini (Agy)",
+      "cmd": "node adapters/unavailable.mjs",
+      "env": {
+        "GOLDEN_STUB_NAME": "agy",
+        "GOLDEN_STUB_TODO": "no adapter or rig exists in this repo for Agy/Gemini. Needs an Agy preset or a headless Gemini route from Agy; do not invent API calls."
+      },
+      "note": "TODO stub: exits 75 (SKIPPED). Agy is also the author of the showcase_short preset, so its own plan run doubles as the self-test."
+    }
+  }
+}
