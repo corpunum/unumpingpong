@@ -1,0 +1,114 @@
+# Example (d): OpenUnum WebUI fix, built by a player in an isolated git worktree of ~/main.
+#
+#   upp run examples/ui-fix.toml --watch
+#
+# README (s-openunum: how to copy this per task)
+# ----------------------------------------------
+# 1. cp examples/ui-fix.toml /tmp/ui-fix-<task>.toml and edit ONLY these lines:
+#      name   = "ui-fix-<task>"
+#      goal   = "..."                      (what the UI must do; it becomes {{goal}} in the ball)
+#      cwd    = "/home/corpunum/worktrees/ui-fix-<task>"   (the new worktree path; must not exist
+#                                                            or must be empty; it is the player's cwd)
+#      [table.player]                      (model / endpoint, see the swap comments below)
+# 2. Export the env vars in the shell that runs `upp` (referee commands inherit them):
+#      export UI_BASE=main                              # ref the worktree is cut from (detached)
+#      export UI_ASSERT_SELECTOR='#projects-page'       # required: CSS selector the fixed UI must show
+#      export UI_ASSERT_TEXT='Projects'                 # optional: text that selector must contain
+#      export UI_PAGE=/index.html                       # optional, default /index.html
+#      export UI_SHOT_DIR=/path/to/table/dir            # optional, default: parent of the worktree
+#      (UI_WORKTREE is not needed: every command runs with cwd = the worktree. Set it only if you
+#       run examples/ui-fix/dom-check.mjs by hand elsewhere. UI_LIVE overrides http://127.0.0.1:18880.)
+# 3. `upp validate /tmp/ui-fix-<task>.toml`, then run it. Review the result in the worktree:
+#    the point means "eslint + targeted vitest + DOM assertion passed", nothing is merged or pushed.
+#    Remove the worktree yourself afterwards: git -C ~/main worktree remove --force <cwd>.
+# 4. Swap the player: a Luna/agent CLI edits files itself, same as the openai player here, e.g.
+#      player = { kind = "codex", model = "gpt-5.6-luna", args = ["--dangerously-bypass-approvals-and-sandbox"] }
+#      player = { kind = "claude", model = "sonnet", args = ["--permission-mode", "acceptEdits"] }
+#    NOTE the openai player is a chat endpoint: it cannot edit files, so with it the ball asks for
+#    a full file replacement and you must add `apply = { write_file = "src/ui/<file>" }`. For
+#    real UI work use an agent CLI (comment block above) and leave `apply` off, as here.
+#
+# THE ONE TRAP LIST
+#  - Never run anything with cwd ~/main, never edit ~/main; the worktree is detached from UI_BASE.
+#  - The worktree has its OWN `pnpm install` (setup). Never symlink node_modules from ~/main.
+#  - Every heavy command is `nice -n 19` and vitest/eslint run only on changed/matched files with
+#    --maxWorkers=2. No full suite here: the full suite is the unumship gate.
+#  - Check (c) hits the live server on :18880 with anonymous GETs only. It never sends the owner
+#    token / WebUI owner headers, never POSTs, never creates user-side state, and the browser
+#    aborts every non-GET. So owner-gated data renders as logged-out: see the header of
+#    examples/ui-fix/dom-check.mjs for exactly what is and is not verified.
+#  - A UI_ASSERT_SELECTOR that matches already-existing markup proves nothing: pick one the fix adds.
+#  - "No matching vitest files" passes with a warning; add or touch a test under tests/unit when
+#    the change has logic (set UI_REQUIRE_TESTS=1 to make it a failure).
+#  - Only src/ui/**/*.js|mjs are linted; CSS/HTML changes are covered by check (c) only.
+
+[[table]]
+name = "ui-fix"
+goal = "Apply the requested WebUI change under src/ui in this worktree; eslint, the matching vitest files and the DOM assertion must pass."
+cwd = "/home/corpunum/worktrees/ui-fix"
+# $PWD is the (empty, auto-created) cwd. Detached worktree from UI_BASE, then its own install.
+setup = """
+set -e
+git -C /home/corpunum/main worktree add --detach "$PWD" "${UI_BASE:-main}"
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 nice -n 19 pnpm install --frozen-lockfile --prefer-offline
+"""
+ball = """
+You are working in an isolated git worktree of OpenUnum (your current directory). Edit the files
+yourself; do not touch any path outside this directory and do not run the full test suite.
+
+Task: {{goal}}
+
+Rules: change only what the task needs, mostly under src/ui. Keep existing behaviour of other
+screens. When done, reply with a short list of the files you changed.
+"""
+lease = { wall_secs = 1800, max_rallies = 4 }
+
+[table.player]
+kind = "openai"
+base_url = "http://127.0.0.1:8080/v1"   # local Qwen
+model = "local-model"                   # any model id the endpoint serves
+temperature = 0.2
+max_tokens = 8192
+
+# (a) eslint on the changed js/mjs files under src/ui only
+[[table.referee]]
+name = "eslint changed"
+kind = "command"
+timeout_secs = 300
+run = """
+BASE=$(git merge-base "${UI_BASE:-main}" HEAD) || exit 2
+ALL=$( (git diff --name-only --diff-filter=ACMR "$BASE"; git ls-files -o --exclude-standard) | sort -u | grep '^src/ui/')
+[ -n "$ALL" ] || { echo "no changed files under src/ui"; exit 1; }
+F=$(echo "$ALL" | grep -E '\\.(js|mjs)$' || true)
+[ -n "$F" ] || { echo "no changed js/mjs under src/ui: eslint skipped"; exit 0; }
+echo "$F" | xargs nice -n 19 npx eslint --max-warnings=0
+"""
+
+# (b) targeted vitest: changed test files + tests that reference a changed UI file
+[[table.referee]]
+name = "vitest targeted"
+kind = "command"
+timeout_secs = 600
+run = """
+BASE=$(git merge-base "${UI_BASE:-main}" HEAD) || exit 2
+CH=$( (git diff --name-only --diff-filter=ACMR "$BASE"; git ls-files -o --exclude-standard) | sort -u)
+T=$(echo "$CH" | grep -E '^tests/unit/.*\\.test\\.mjs$' || true)
+for f in $(echo "$CH" | grep -E '^src/ui/'); do
+  rel=${f#src/}; stem=$(basename "$f"); stem=${stem%.*}
+  T="$T
+$(grep -rlF "$rel" tests/unit --include='*.test.mjs' 2>/dev/null || true)
+$(ls tests/unit/*"$stem"*.test.mjs 2>/dev/null || true)"
+done
+T=$(echo "$T" | grep -v '^$' | sort -u)
+if [ -z "$T" ]; then echo "WARNING: no matching vitest files"; [ -z "$UI_REQUIRE_TESTS" ] && exit 0 || exit 1; fi
+echo "vitest files:"; echo "$T"
+echo "$T" | xargs nice -n 19 npx vitest run --maxWorkers=2 --testTimeout=30000
+"""
+
+# (c) live DOM assertion (anonymous read-only GETs against :18880; screenshot when a browser lib exists)
+[[table.referee]]
+name = "dom assertion"
+kind = "command"
+timeout_secs = 120
+# Absolute path to this repo's script: copy keeps working if you change it to where upp lives.
+run = "nice -n 19 node /home/corpunum/unumpingpong/examples/ui-fix/dom-check.mjs"

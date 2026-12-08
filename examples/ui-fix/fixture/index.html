@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture</title></head>
+<body>
+<h1 id="title">Fixture UI</h1>
+<p id="status" class="status">loading</p>
+<script>
+  // GET against the (fake) live server through the same-origin proxy.
+  fetch('/api/ping').then(r => r.json()).then(j => { document.getElementById('status').textContent = 'live-' + j.state; });
+  // Must be blocked by the harness: a write is never allowed to reach the live server.
+  fetch('/api/write', { method: 'POST', body: '{}' }).catch(() => {});
+</script>
+</body></html>
