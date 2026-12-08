@@ -64,11 +64,11 @@ screens. When done, reply with a short list of the files you changed.
 lease = { wall_secs = 1800, max_rallies = 4 }
 
 [table.player]
-kind = "openai"
-base_url = "http://127.0.0.1:8080/v1"   # local Qwen
-model = "local-model"                   # any model id the endpoint serves
-temperature = 0.2
-max_tokens = 8192
+# Agent CLI that edits files in cwd itself (Luna low via codex; spends owner Codex quota, keep
+# >=8% of the 5h window). For local Qwen use an agent wrapper, not a plain chat endpoint.
+kind = "codex"
+model = "gpt-5.6-luna"
+args = ["--dangerously-bypass-approvals-and-sandbox"]
 
 # (a) eslint on the changed js/mjs files under src/ui only
 [[table.referee]]
