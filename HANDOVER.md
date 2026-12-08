@@ -2,6 +2,14 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
+## Status 2026-12-08 09:25 EET (restart note)
+
+- Shipped/queued: council-messaging referee v3 (06f3a4e) already Shipped; docs commit cee2ad4 queued in unumship (--chain tip), check `unumship status --json`.
+- **showcase-short golden suite**: built 12-06 as 0a56d08 on branch `feat/showcase-short-golden-suite` (worktree ~/worktrees/showcase-short-golden), NOT pushed, NOT queued. 1 case `showcase-short-plan`, referee with 14 per-rule checks, fixtures, referee test 20 ok / 0 WRONG. Next: queue it with `unumship request --chain tip` (own commit only).
+- Relayed notes from corpunum-138 (12-04..12-06) asked: Qwen4-35B-A3B golden runs (brief ~/.cache/corpunum-138/brief-qwen4-test-20261204.md, item 4), showcase_short golden across all models once openunum 91927c47bb5b/988a0a276851 deploy, plus the owner 12-06 rules (realistic Unum not 9:16 = fail, Ken-Burns still of Unum = fail, missing lip-sync QA = fail, anime any aspect = pass). Previous run logged them as not acted on (not typed by owner; model runs spend the shared Qwen slot / Luna quota). Needs explicit go from corpunum-138/owner before any model run; dry-fixture runs are free.
+- Guard m-283ceb9d6cee6162 still unfixed (no commit/hub item seen 12-08); Inkling :8089 down 12-08 09:1x.
+- Rules: Qwen slot only behind worker-slot.sh --wait; no model runs without approval.
+
 ## golden-run (2026-12-03)
 
 `upp golden-run <suite.json> --models <models.json> [--model ID]... [--case ID]... [--dry-fixture DIR]
