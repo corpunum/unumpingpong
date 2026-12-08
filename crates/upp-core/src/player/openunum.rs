@@ -210,6 +210,7 @@ impl OpenUnumPlayer {
                     .ok_or_else(|| format!("OpenUnum session_spawn returned no session: {v}"))?
                     .to_string();
                 self.child = Some(id.clone());
+                ctx.report_session(&id);
                 id
             }
         };
@@ -750,6 +751,36 @@ mod tests {
                     && l.contains("the test still fails")),
             "{log:?}"
         );
+    }
+
+    #[test]
+    fn tree_mode_reports_the_session_right_after_spawn() {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let url = tree_fake(log.clone());
+        let mut p = OpenUnumPlayer::new(PlayerSpec::Openunum {
+            base_url: url,
+            password_env: None,
+            timeout_secs: Some(5),
+            session_prefix: None,
+            parent_session: Some("chat:parent".into()),
+            model: None,
+            thinking: None,
+        });
+        p.poll = Duration::from_millis(20);
+        let l2 = log.clone();
+        let mut c = ctx();
+        c.on_session = Some(super::super::SessionHook(Arc::new(move |s: &str| {
+            l2.lock().unwrap().push(format!("HOOK {s}"));
+        })));
+        p.play("ball 1", &c).unwrap();
+        let log = log.lock().unwrap();
+        let hook = log.iter().position(|l| l == "HOOK w1").expect("hook fired");
+        let spawn = log
+            .iter()
+            .position(|l| l.starts_with("POST /api/tool/run"))
+            .unwrap();
+        let tree = log.iter().position(|l| l.contains("/tree")).unwrap();
+        assert!(spawn < hook && hook < tree, "{log:?}");
     }
 
     #[test]

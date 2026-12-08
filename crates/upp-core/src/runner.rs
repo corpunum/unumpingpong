@@ -530,6 +530,24 @@ fn changed_since(cwd: &Path, tree: Option<&str>) -> Vec<String> {
 /// Referee output kept on a card (the orchestrator's view; the full output is in the transcript).
 pub const REFEREE_TAIL: usize = 800;
 
+/// The hook a player calls when its session id is known: saves it on the table and adds a
+/// `session` event right away (own connection: the runner's is busy inside `play`). The
+/// final `Reply::session` path stays as is; saving the same id twice is harmless.
+fn session_hook(db: PathBuf, id: String) -> player::SessionHook {
+    let last = std::sync::Mutex::new(String::new());
+    player::SessionHook(Arc::new(move |session: &str| {
+        let mut l = last.lock().unwrap();
+        if *l == session {
+            return;
+        }
+        let Ok(store) = Store::open(&db) else { return };
+        if store.set_session(&id, session).is_ok() {
+            let _ = store.event(&id, "session", json!({"session": session}));
+            *l = session.to_string();
+        }
+    }))
+}
+
 fn run_inner(store: &Store, id: &str) -> Result<String, String> {
     let spec = store.spec(id)?;
     let row = store.table(id)?.ok_or("table vanished")?;
@@ -632,6 +650,7 @@ fn run_inner(store: &Store, id: &str) -> Result<String, String> {
         env,
         observe: spec.observe.clone(),
         cancel: cancel.clone(),
+        on_session: Some(session_hook(db.clone(), id.to_string())),
         ..PlayCtx::new(id, 0, cwd.clone(), deadline, id)
     };
     let pspec = spec.player.clone().ok_or("no player")?;
@@ -1295,6 +1314,37 @@ pub fn card_text(c: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn early_session_hook_stores_the_id_and_an_event() {
+        let d = tempfile::tempdir().unwrap();
+        let db = d.path().join("upp.db");
+        let store = Store::open(&db).unwrap();
+        let toml = "[[table]]\nname = \"t\"\nball = \"b\"\nunverified = true\nplayer = { kind = \"shell\", command = [\"true\"] }\n";
+        let f = d.path().join("match.toml");
+        std::fs::write(&f, toml).unwrap();
+        let created =
+            crate::api::create(&store, crate::MatchFile::load(&f).unwrap(), None).unwrap();
+        let run = created["run_id"].as_str().unwrap().to_string();
+        let t = store.tables(Some(&run), false).unwrap().remove(0);
+        assert_eq!(t.session, None);
+        let hook = session_hook(db.clone(), t.id.clone());
+        let ctx = PlayCtx {
+            on_session: Some(hook),
+            ..PlayCtx::new(&t.id, 1, d.path().to_path_buf(), Instant::now(), &t.id)
+        };
+        ctx.report_session("child-1");
+        ctx.report_session("child-1"); // idempotent: one event
+        let row = store.table(&t.id).unwrap().unwrap();
+        assert_eq!(row.session.as_deref(), Some("child-1"));
+        let n = store
+            .events_since(0, 1000)
+            .unwrap()
+            .iter()
+            .filter(|e| e.table_id == t.id && e.kind == "session")
+            .count();
+        assert_eq!(n, 1);
+    }
+
     #[test]
     fn referee_output_in_a_return_message_is_fenced_untrusted_data() {
         let v = Verdict {

@@ -735,6 +735,17 @@ impl Store {
         Ok(())
     }
 
+    /// Record the player's session id as soon as it is known (before the rally ends).
+    pub fn set_session(&self, id: &str, session: &str) -> R<()> {
+        self.conn
+            .execute(
+                "UPDATE tables SET session=?1 WHERE id=?2",
+                params![session, id],
+            )
+            .map_err(e)?;
+        Ok(())
+    }
+
     /// End a table: terminal `status`, optional result (the point's answer, without its
     /// card block) and reason. Appends the table's `final` card.
     pub fn finish(&self, id: &str, status: &str, result: Option<&str>, reason: &str) -> R<()> {

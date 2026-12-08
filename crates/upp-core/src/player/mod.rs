@@ -18,6 +18,17 @@ use std::time::{Duration, Instant};
 pub use cli::{parse_claude, parse_codex, parse_gemini, parse_opencode, Flavor};
 pub use openai::strip_think;
 
+/// Called by a player the moment its tool reports a session id, before the call ends
+/// (the id otherwise only arrives in the final `Reply`). Idempotent on the caller side.
+#[derive(Clone)]
+pub struct SessionHook(pub Arc<dyn Fn(&str) + Send + Sync>);
+
+impl std::fmt::Debug for SessionHook {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SessionHook")
+    }
+}
+
 /// Per-call context.
 #[derive(Clone, Debug)]
 pub struct PlayCtx {
@@ -37,6 +48,9 @@ pub struct PlayCtx {
     pub observe: Vec<String>,
     /// Set when the table is stopped: players abort the running call (process group killed).
     pub cancel: Arc<AtomicBool>,
+    /// Early session id report (see `SessionHook`); players that know their session id before
+    /// the call ends call `ctx.report_session`.
+    pub on_session: Option<SessionHook>,
 }
 
 impl PlayCtx {
@@ -57,6 +71,14 @@ impl PlayCtx {
             effort: None,
             observe: Vec::new(),
             cancel: Arc::new(AtomicBool::new(false)),
+            on_session: None,
+        }
+    }
+
+    /// Tell the runner the tool's session id now (no-op without a hook).
+    pub fn report_session(&self, session: &str) {
+        if let Some(h) = &self.on_session {
+            (h.0)(session);
         }
     }
 
