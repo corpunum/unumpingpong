@@ -2,6 +2,14 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
+## Status 2026-12-09 ~01:30 EET (newest; quota brake from 138: no new Claude subagents until reset 12-10 10:00 EET)
+
+- **UI-fix template** `examples/ui-fix.toml` + `examples/ui-fix/dom-check.mjs` (commits 8be1113, 766a11b; in unumship queue from ~/worktrees/upp-ui-fix). Default player codex Luna; set literal `cwd` per task; env UI_BASE, UI_ASSERT_SELECTOR/TEXT. Referee = eslint + targeted vitest + anonymous-GET DOM check vs :18880.
+- **Tables for s-openunum (WebUI simplification, order m-61d854387bbcf592)**: green (status point, rally 1): te0e3245399 label, te327636014 LTX, t120cfa9249 simple mode (helper not wired to nav/settings/guard; untracked .ui-audit.md). t96e480f127 cardlm failing the same vitest 3x (expects 3 vs 1), lease ends 23:44Z. Lesson: tables with players [{}] (no model) stalled with 0 edits; always pass model:'luna', thinking:'medium'.
+- **uppd early session id**: commit e3a09bf (branch early-session-id, ~/worktrees/upp-early-session/wt), queued in unumship; 3 targeted tests ok. Needs an uppd restart to take effect; restart only when no table is running, ask first. null playerSessionId mid-rally was normal (set only when play() returns).
+- **showcase-short suite** 0a56d08 queued. Model runs for showcase/Qwen4 golden: 138's go note (m-1846f93032c39f80, relayed, signature valid) was NOT acted on without owner confirmation; Luna/Qwen runs still need that confirmation.
+- Open: guard m-283ceb9d6cee6162 (Luna council 3 cases), Inkling :8089 down. Next step when woken: check `unumship status --json` for the queued commits; recheck t96e480f127 and any new table ids s-openunum sends; no subagents before 12-10 10:00 EET.
+
 ## Status 2026-12-08 09:25 EET (restart note)
 
 - Shipped/queued: council-messaging referee v3 (06f3a4e) already Shipped; docs commit cee2ad4 queued in unumship (--chain tip), check `unumship status --json`.
