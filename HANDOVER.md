@@ -2,7 +2,7 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
-## Status 2026-12-09 ~01:30 EET (newest; quota brake from 138: no new Claude subagents until reset 12-10 10:00 EET)
+## Status 2026-12-09 21:09 EET (newest; quota brake from 138: no new Claude subagents until reset 12-10 10:00 EET)
 
 - **UI-fix template** `examples/ui-fix.toml` + `examples/ui-fix/dom-check.mjs` (commits 8be1113, 766a11b; in unumship queue from ~/worktrees/upp-ui-fix). Default player codex Luna; set literal `cwd` per task; env UI_BASE, UI_ASSERT_SELECTOR/TEXT. Referee = eslint + targeted vitest + anonymous-GET DOM check vs :18880.
 - **Tables for s-openunum (WebUI simplification, order m-61d854387bbcf592)**: green (status point, rally 1): te0e3245399 label, te327636014 LTX, t120cfa9249 simple mode (helper not wired to nav/settings/guard; untracked .ui-audit.md). t96e480f127 cardlm failing the same vitest 3x (expects 3 vs 1), lease ends 23:44Z. Lesson: tables with players [{}] (no model) stalled with 0 edits; always pass model:'luna', thinking:'medium'.
