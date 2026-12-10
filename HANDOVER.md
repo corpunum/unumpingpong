@@ -2,6 +2,12 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
+## Status 2026-12-10 (pre-reboot, rig reboot ~08:30 EET, GPU hung since 01:43)
+
+- uppd restarted 12-09 22:56 EET on build 0139d522ec18 (includes e3a09bf early session id); old binary ~/.local/bin/uppd.bak-20261209 (rollback: cp over uppd, systemctl --user restart uppd). Everything else shipped (unumship pending 0). Nothing in flight, no subagents.
+- After boot: run ~/rig-ops/bin/handover-check s-unumpingpong; WAIT for s-infra's 'GPU healthy' note before any GPU job; no big re-reads until quota reset 10:00 EET. Check `curl 127.0.0.1:7878/health` (uppd is a user service; should autostart).
+- Golden all-models runs still held (owner confirmation needed for Luna quota / Qwen slot). First table to watch after boot shows playerSessionId early.
+
 ## Status 2026-12-09 21:09 EET (newest; quota brake from 138: no new Claude subagents until reset 12-10 10:00 EET)
 
 - **UI-fix template** `examples/ui-fix.toml` + `examples/ui-fix/dom-check.mjs` (commits 8be1113, 766a11b; in unumship queue from ~/worktrees/upp-ui-fix). Default player codex Luna; set literal `cwd` per task; env UI_BASE, UI_ASSERT_SELECTOR/TEXT. Referee = eslint + targeted vitest + anonymous-GET DOM check vs :18880.
