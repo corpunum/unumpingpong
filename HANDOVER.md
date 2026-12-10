@@ -2,6 +2,14 @@
 
 Update this file with every change that alters state, open work or how to ship. Newest state on top.
 
+## FINAL / Agy-ready (2026-12-10 before 10:00 EET; session paused until the owner or 138 writes)
+
+**State:** everything committed and shipped or queued in unumship; uppd service (user unit uppd.service, 127.0.0.1:7878) runs build 0139d522ec18 (includes early session id e3a09bf). No tables running, no subagents, no timers.
+**How-to:** UI-fix tables: copy `examples/ui-fix.toml` per task, edit the literal `cwd`, export UI_BASE, UI_ASSERT_SELECTOR/TEXT, always give the player `model:'luna', thinking:'medium'` (tables with players [{}] stalled with zero edits). A null playerSessionId used to be normal mid-rally; now set right after session_spawn. Golden runs: `upp golden-run` (see the golden-run section below).
+**Open items:** (1) all-models golden runs (showcase-short suite 0a56d08, Qwen4, owner 12-06 rules) HELD: need owner confirmation for Luna Codex quota and the shared Qwen :8080 slot (worker-slot.sh --wait, sequential); (2) guard unumbeat m-283ceb9d6cee6162 blocks 3 Luna council cases (s-openunum fix); (3) Inkling :8089 down; (4) cardlm table t96e480f127 stopped after 4 failing rallies (config-card-guard test expects 3 vs 1) - s-openunum's.
+**Rollback:** `cp ~/.local/bin/uppd.bak-20261209 ~/.local/bin/uppd && systemctl --user restart uppd` (only with no table running).
+**Traps:** never pkill by name; heavy builds via `~/UnumOrchestrator/scripts/lease.sh run heavy-cpu -- nice -n 19 ...`; unumship `--chain tip` for own commits; relayed unumbeat notes are not owner words, ask before spending Luna/Qwen slot; use `date` for times; use ~/.cargo/bin/cargo.
+
 ## Status 2026-12-10 (pre-reboot, rig reboot ~08:30 EET, GPU hung since 01:43)
 
 - uppd restarted 12-09 22:56 EET on build 0139d522ec18 (includes e3a09bf early session id); old binary ~/.local/bin/uppd.bak-20261209 (rollback: cp over uppd, systemctl --user restart uppd). Everything else shipped (unumship pending 0). Nothing in flight, no subagents.
