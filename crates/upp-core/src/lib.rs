@@ -26,6 +26,7 @@ pub mod referee;
 pub mod runner;
 pub mod scheduler;
 pub mod search;
+pub mod stats_math;
 pub mod store;
 
 pub use config::{
