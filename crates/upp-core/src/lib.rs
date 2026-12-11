@@ -17,6 +17,7 @@ pub mod compat;
 pub mod config;
 pub mod git;
 pub mod golden;
+pub mod matchmaking_math;
 pub mod notify;
 pub mod orchestrator;
 pub mod player;

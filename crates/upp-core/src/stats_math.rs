@@ -37,32 +37,44 @@ fn check_binomial(k: u32, n: u32, confidence: f64) -> Result<(), StatsError> {
     }
 }
 
+pub(crate) const PHI_ZERO: f64 = 0.3989422804014327;
+
+// Integral of the standard normal density from 0 to z, for |z| < 2.
+pub(crate) fn normal_half_mass(z: f64) -> f64 {
+    let mut term = z;
+    let mut integral = z;
+    for k in 1..32 {
+        term *= -0.5 * z * z / f64::from(k);
+        integral += term / f64::from(2 * k + 1);
+    }
+    PHI_ZERO * integral
+}
+
+// Upper tail for z >= 2. Laplace's continued fraction converges faster as z grows.
+pub(crate) fn normal_upper_tail(z: f64) -> f64 {
+    let mut denominator = z;
+    let depth = if z > 10.0 { 16 } else { 144 };
+    for k in (1..=depth).rev() {
+        denominator = z + f64::from(k) / denominator;
+    }
+    PHI_ZERO * (-0.5 * z * z).exp() / denominator
+}
+
 // Invert the central normal mass. Below z=2 integrate the Taylor series of
 // exp(-x²/2). Above it compute the small tail directly with Laplace's continued
 // fraction for the Mills ratio. z=9 brackets every representable confidence.
 fn normal_critical(confidence: f64) -> f64 {
     let tail = 0.5 * (1.0 - confidence);
-    let density_at_zero = (2.0 * std::f64::consts::PI).sqrt().recip();
     if confidence < 1e-8 {
-        return confidence / (2.0 * density_at_zero);
+        return confidence / (2.0 * PHI_ZERO);
     }
     let (mut lo, mut hi) = (0.0, 9.0);
     for _ in 0..60 {
         let z = (lo + hi) * 0.5;
         let below = if z < 2.0 {
-            let mut term = z;
-            let mut integral = z;
-            for k in 1..32 {
-                term *= -0.5 * z * z / f64::from(k);
-                integral += term / f64::from(2 * k + 1);
-            }
-            2.0 * density_at_zero * integral < confidence
+            2.0 * normal_half_mass(z) < confidence
         } else {
-            let mut denominator = z;
-            for k in (1..=144).rev() {
-                denominator = z + f64::from(k) / denominator;
-            }
-            density_at_zero * (-0.5 * z * z).exp() / denominator > tail
+            normal_upper_tail(z) > tail
         };
         if below {
             lo = z
