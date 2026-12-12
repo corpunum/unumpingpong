@@ -9,7 +9,6 @@ edition = "2021"
 license = "Apache-2.0"
 rust-version = "1.85"
 repository = "https://github.com/corpunum/unumpingpong"
-homepage = "https://github.com/corpunum/unumpingpong"
 authors = ["corpunum"]
 
 [workspace.dependencies]

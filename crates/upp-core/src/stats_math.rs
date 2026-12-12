@@ -63,7 +63,7 @@ pub(crate) fn normal_upper_tail(z: f64) -> f64 {
 // Invert the central normal mass. Below z=2 integrate the Taylor series of
 // exp(-x²/2). Above it compute the small tail directly with Laplace's continued
 // fraction for the Mills ratio. z=9 brackets every representable confidence.
-fn normal_critical(confidence: f64) -> f64 {
+pub(crate) fn normal_critical(confidence: f64) -> f64 {
     let tail = 0.5 * (1.0 - confidence);
     if confidence < 1e-8 {
         return confidence / (2.0 * PHI_ZERO);

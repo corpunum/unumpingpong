@@ -29,6 +29,7 @@ pub mod scheduler;
 pub mod search;
 pub mod stats_math;
 pub mod store;
+pub mod tournament_math;
 
 pub use config::{
     Check, CheckSpec, Effort, Lease, MatchFile, OrchestratorSpec, Parallel, PlayerSpec, ServerMode,

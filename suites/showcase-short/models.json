@@ -5,7 +5,7 @@
       "cmd": "node ../council-messaging/adapters/openai-chat.mjs",
       "env": {
         "GOLDEN_BASE_URL": "http://127.0.0.1:8080/v1",
-        "GOLDEN_API_MODEL": "qwen3.8-flash-next-uncensored-lean"
+        "GOLDEN_API_MODEL": "openai/qwen3.8-flash-next-uncensored-lean"
       },
       "note": "Prod llama.cpp slot :8080, shared with owner chat: run only behind `worker-slot.sh --wait` and pass --busy-check. The prompt is ~5 KB; keep --worker-timeout >= 300 and run sequentially."
     },

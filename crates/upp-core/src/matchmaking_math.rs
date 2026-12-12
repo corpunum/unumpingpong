@@ -90,7 +90,7 @@ fn density(z: f64) -> f64 {
     PHI_ZERO * (-0.5 * z * z).exp()
 }
 
-fn cdf(z: f64) -> f64 {
+pub(crate) fn cdf(z: f64) -> f64 {
     if z <= -2.0 {
         normal_upper_tail(-z)
     } else if z >= 2.0 {
