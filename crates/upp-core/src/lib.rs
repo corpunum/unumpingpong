@@ -18,6 +18,7 @@ pub mod card;
 pub mod commit_check;
 pub mod compat;
 pub mod config;
+pub mod egta_alpharank;
 pub mod git;
 pub mod glicko2_rating;
 pub mod golden;
