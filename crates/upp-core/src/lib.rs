@@ -22,6 +22,7 @@ pub mod git;
 pub mod glicko2_rating;
 pub mod golden;
 pub mod matchmaking_math;
+pub mod meta_rating_scheduler;
 pub mod multi_objective_bandit;
 pub mod notify;
 pub mod orchestrator;
