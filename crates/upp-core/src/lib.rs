@@ -10,6 +10,7 @@
 
 pub mod api;
 pub mod automerge;
+pub mod bradley_terry_elo;
 pub mod card;
 #[cfg(unix)]
 pub mod commit_check;
