@@ -8,6 +8,7 @@
 //! Many tables run in parallel under a cap; tables chain in series (`after`).
 //! Every rally is appended to a SQLite store: a replayable trace.
 
+pub mod adaptive_item_selection;
 pub mod api;
 pub mod automerge;
 pub mod bradley_terry_elo;
