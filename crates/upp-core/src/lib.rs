@@ -32,6 +32,7 @@ pub mod player;
 pub mod probe;
 pub mod proc;
 pub mod referee;
+pub mod rubric_adjudication_consensus;
 pub mod runner;
 pub mod scheduler;
 pub mod search;
