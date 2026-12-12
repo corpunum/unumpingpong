@@ -513,6 +513,7 @@ fn best_round(
     edges: &[Vec<Option<f64>>],
     max_edge: f64,
     memo: &mut HashMap<Vec<usize>, Matching>,
+    tie_ids: Option<&[usize]>,
 ) -> Matching {
     if field.len() < 2 {
         return Matching::default();
@@ -526,7 +527,12 @@ fn best_round(
         .filter_map(|&j| edges[first][j].map(|w| (Some(j), w)))
         .collect();
     // Stable sort preserves roster order at equal weights. Explore byes last.
-    opponents.sort_by(|a, b| b.1.total_cmp(&a.1));
+    opponents.sort_by(|a, b| {
+        b.1.total_cmp(&a.1).then_with(|| {
+            let key = |p: Option<usize>| tie_ids.zip(p).map(|(ids, i)| ids[i]);
+            key(a.0).cmp(&key(b.0))
+        })
+    });
     opponents.push((None, 0.0));
     // Repeated addition bounds even the rounded weight sum, and certifies
     // optimality immediately for full rounds of equally rated players.
@@ -561,9 +567,13 @@ fn best_round(
                 continue;
             }
         }
-        let tail = best_round(&remaining, edges, max_edge, memo);
+        let tail = best_round(&remaining, edges, max_edge, memo, tie_ids);
         let score = (tail.count + matched, tail.weight + weight);
-        if score > (best.count, best.weight) {
+        let prefer_id = tie_ids.is_some_and(|ids| {
+            let key = |p: Option<usize>| p.map_or(usize::MAX, |i| ids[i]);
+            key(partner) < key(best.partner)
+        });
+        if score > (best.count, best.weight) || (score == (best.count, best.weight) && prefer_id) {
             best = Matching {
                 count: score.0,
                 weight: score.1,
@@ -599,15 +609,20 @@ pub fn swiss_round_pairings(
             }
         }
     }
+    Ok(maximum_matching(&edges, None))
+}
+
+/// Maximize cardinality first, then total nonnegative edge weight.
+pub(crate) fn maximum_matching(edges: &[Vec<Option<f64>>], tie_ids: Option<&[usize]>) -> Vec<Pair> {
     let mut memo = HashMap::new();
-    let mut field: Vec<_> = (0..n).collect();
+    let mut field: Vec<_> = (0..edges.len()).collect();
     let max_edge = edges
         .iter()
         .flatten()
         .flatten()
         .copied()
         .fold(0.0, f64::max);
-    best_round(&field, &edges, max_edge, &mut memo);
+    best_round(&field, edges, max_edge, &mut memo, tie_ids);
     let mut round = Vec::new();
     while field.len() >= 2 {
         let partner = memo[&field].partner;
@@ -617,7 +632,7 @@ pub fn swiss_round_pairings(
         }
         field.retain(|&j| j != first && Some(j) != partner);
     }
-    Ok(round)
+    round
 }
 
 #[derive(Clone, Copy, Default, Debug)]

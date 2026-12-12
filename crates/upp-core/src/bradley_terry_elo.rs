@@ -19,9 +19,9 @@
 
 use std::fmt;
 
-const SCALE: f64 = 400.0 / std::f64::consts::LN_10;
-const Z95: f64 = 1.959_963_984_540_054;
-const TOL: f64 = 1e-11;
+pub(crate) const SCALE: f64 = 400.0 / std::f64::consts::LN_10;
+pub(crate) const Z95: f64 = 1.959_963_984_540_054;
+pub(crate) const TOL: f64 = 1e-11;
 type Matrix = Vec<Vec<f64>>;
 
 /// (model_a, model_b, wins_a, wins_b, draws). Repeated pairs are pooled.
@@ -107,7 +107,7 @@ fn logistic(d: f64) -> f64 {
     1.0 / (1.0 + (-d).exp())
 }
 
-fn center(v: &mut [f64]) {
+pub(crate) fn center(v: &mut [f64]) {
     let mean = v.iter().sum::<f64>() / v.len() as f64;
     for x in v {
         *x -= mean;
@@ -132,7 +132,7 @@ fn pool(n: usize, games: &[Match]) -> Result<Matrix, Error> {
     Ok(w)
 }
 
-fn add_edge(h: &mut Matrix, i: usize, j: usize, weight: f64) {
+pub(crate) fn add_edge(h: &mut Matrix, i: usize, j: usize, weight: f64) {
     h[i][i] += weight;
     h[j][j] += weight;
     h[i][j] -= weight;
@@ -146,6 +146,12 @@ fn dot(x: &[f64], y: &[f64]) -> f64 {
 // Ground the last vertex of a connected component, factor H_ground = L L',
 // then double-center the padded inverse to impose the zero-sum gauge.
 fn inverse(h: &Matrix) -> Result<Matrix, Error> {
+    centered_inverse(h, 0)
+}
+
+/// Optional leading nuisance parameters participate in the solve but
+/// only the trailing skill coordinates share a zero-sum constraint.
+pub(crate) fn centered_inverse(h: &Matrix, offset: usize) -> Result<Matrix, Error> {
     let n = h.len();
     let mut l = vec![vec![0.0; n]; n];
     for i in 0..n - 1 {
@@ -167,11 +173,11 @@ fn inverse(h: &Matrix) -> Result<Matrix, Error> {
             let tail: f64 = (i + 1..n - 1).map(|j| l[j][i] * col[j]).sum();
             col[i] = (col[i] - tail) / l[i][i];
         }
-        center(col);
+        center(&mut col[offset..]);
     }
     for i in 0..n {
-        let mean = c.iter().map(|row| row[i]).sum::<f64>() / n as f64;
-        for row in &mut c {
+        let mean = c[offset..].iter().map(|row| row[i]).sum::<f64>() / (n - offset) as f64;
+        for row in &mut c[offset..] {
             row[i] -= mean;
         }
     }
@@ -197,7 +203,7 @@ fn likelihood(w: &Matrix, x: &[f64]) -> f64 {
 }
 
 // exp(t) - 1 - t, retaining the quadratic term for tiny steps.
-fn remainder(t: f64) -> f64 {
+pub(crate) fn remainder(t: f64) -> f64 {
     if t.abs() < 1e-4 {
         t * t * (0.5 + t * (1.0 / 6.0 + t * (1.0 / 24.0 + t / 120.0)))
     } else {
@@ -239,7 +245,7 @@ fn derivatives(w: &Matrix, x: &[f64]) -> (Vec<f64>, Matrix) {
     (g, h)
 }
 
-fn delta(a: &[f64], b: &[f64]) -> f64 {
+pub(crate) fn delta(a: &[f64], b: &[f64]) -> f64 {
     a.iter()
         .zip(b)
         .map(|(x, y)| (x - y).abs())
