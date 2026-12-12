@@ -11,6 +11,7 @@
 pub mod adaptive_item_selection;
 pub mod api;
 pub mod automerge;
+pub mod bandit_curriculum_arena;
 pub mod bradley_terry_elo;
 pub mod bt_tournament_engine;
 pub mod card;
