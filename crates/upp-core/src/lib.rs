@@ -20,6 +20,7 @@ pub mod config;
 pub mod git;
 pub mod golden;
 pub mod matchmaking_math;
+pub mod multi_objective_bandit;
 pub mod notify;
 pub mod orchestrator;
 pub mod player;
